@@ -1,8 +1,8 @@
 {
   "id": "deltagreen-ko",
   "title": "Delta Green 한국어 번역 (개인용)",
-  "description": "델타그린 시스템(deltagreen) 2.0.x 인터페이스 한국어 번역. 개인 사용 목적.",
-  "version": "0.1.0",
+  "description": "델타그린 시스템(deltagreen) 2.0.x 인터페이스 한국어 번역 + PX용 캐릭터별 주사위 색(Dice So Nice). 개인 사용 목적.",
+  "version": "0.2.0",
   "authors": [
     {
       "name": "비버"
@@ -33,5 +33,8 @@
   ],
   "url": "https://github.com/tuddl717-maker/deltagreen-ko",
   "manifest": "https://raw.githubusercontent.com/tuddl717-maker/deltagreen-ko/main/module.json",
-  "download": "https://raw.githubusercontent.com/tuddl717-maker/deltagreen-ko/main/deltagreen-ko.zip"
+  "download": "https://raw.githubusercontent.com/tuddl717-maker/deltagreen-ko/main/deltagreen-ko.zip",
+  "esmodules": [
+    "scripts/px-dice.js"
+  ]
 }

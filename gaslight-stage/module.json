@@ -1,0 +1,24 @@
+{
+  "id": "gaslight-stage",
+  "title": "가스등 무대",
+  "description": "시스템과 상관없이 쓰는 비주얼노벨식 무대. 장면 위에 PC·NPC 초상화를 띄우고, 채팅으로 말하면 초상화 옆에 말풍선이 뜹니다. 개인 사용 목적.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "비버"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "esmodules": [
+    "scripts/stage.js"
+  ],
+  "styles": [
+    "styles/stage.css"
+  ],
+  "url": "https://github.com/tuddl717-maker/deltagreen-ko",
+  "manifest": "https://raw.githubusercontent.com/tuddl717-maker/deltagreen-ko/main/gaslight-stage/module.json",
+  "download": "https://raw.githubusercontent.com/tuddl717-maker/deltagreen-ko/main/gaslight-stage/gaslight-stage.zip"
+}

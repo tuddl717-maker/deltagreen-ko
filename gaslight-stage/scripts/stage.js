@@ -155,7 +155,7 @@ const Stage = {
     if (this.el?.isConnected) return this.el;
     const el = document.createElement("div");
     el.id = "gls-stage";
-    el.innerHTML = `<div class="gls-col gls-pc"></div><div class="gls-col gls-npc"></div>`;
+    el.innerHTML = `<div class="gls-col gls-pc-left"></div><div class="gls-col gls-pc-right"></div><div class="gls-npc"></div>`;
     const board = document.getElementById("board");
     if (board?.parentElement) board.insertAdjacentElement("afterend", el);
     else document.body.prepend(el);
@@ -217,8 +217,22 @@ const Stage = {
       </div>`;
     };
 
-    el.querySelector(".gls-pc").innerHTML = pcs.map((s, i) => card("pc", s, i)).join("");
-    el.querySelector(".gls-npc").innerHTML = npcs.map((s, i) => card("npc", s, i)).join("");
+    // PC: 홀수 칸(1·3·5)은 왼쪽, 짝수 칸(2·4·6)은 오른쪽. NPC: 아래 가운데 무리.
+    const pcCards = pcs.map((s, i) => [i, card("pc", s, i)]).filter(([, h]) => h);
+    el.querySelector(".gls-pc-left").innerHTML = pcCards.filter(([i]) => i % 2 === 0).map(([, h]) => h).join("");
+    el.querySelector(".gls-pc-right").innerHTML = pcCards.filter(([i]) => i % 2 === 1).map(([, h]) => h).join("");
+    const npcCards = npcs.map((s, i) => card("npc", s, i)).filter(Boolean);
+    const rows = [npcCards.slice(0, 2), npcCards.slice(2, 4)].filter(r => r.length);
+    const cluster = el.querySelector(".gls-npc");
+    cluster.innerHTML = rows.map(r => `<div class="gls-npc-row">${r.join("")}</div>`).join("");
+    cluster.dataset.count = String(npcCards.length);
+    // 말풍선 방향: 혼자면 위, 둘 이상이면 왼쪽 줄은 왼쪽으로, 오른쪽 줄은 오른쪽으로, 위 줄 한 명은 위로.
+    cluster.querySelectorAll(".gls-npc-row").forEach(row => {
+      const cards = [...row.children];
+      cards.forEach((c, k) => {
+        c.dataset.bubble = cards.length === 1 ? "up" : (k === 0 ? "left" : "right");
+      });
+    });
     this.layout();
   },
 
@@ -232,12 +246,17 @@ const Stage = {
     });
     const avail = Math.max(120, r.height - top - bottom);
     const want = window.innerHeight * game.settings.get(MOD, "cardHeight") / 100;
-    for (const col of el.querySelectorAll(".gls-col")) {
-      const n = col.children.length || 1;
+    for (const col of el.querySelectorAll(".gls-pc-left, .gls-pc-right")) {
+      const n = Math.max(2, col.children.length);
       const h = Math.max(70, Math.min(want, (avail - gap * (n - 1)) / n));
       col.style.setProperty("--gls-h", `${Math.floor(h)}px`);
       col.style.top = `${top}px`;
     }
+    const cluster = el.querySelector(".gls-npc");
+    const rows = cluster.children.length || 1;
+    const nh = Math.max(70, Math.min(want, (avail * 0.62 - gap * (rows - 1)) / rows));
+    cluster.style.setProperty("--gls-h", `${Math.floor(nh)}px`);
+    cluster.style.bottom = `${bottom}px`;
   },
 
   /* ---- 말풍선 ---- */
@@ -347,16 +366,11 @@ const Stage = {
     if (!game.user.isGM || data?.type !== "Actor") return;
     if (!getData().enabled || !game.settings.get(MOD, "dropToStage")) return;
     if (this.shift || event?.shiftKey) return;
-    let clientX = event?.clientX;
-    if (clientX === undefined && Number.isFinite(data.x)) {
-      try { clientX = canvas.clientCoordinatesFromCanvas({ x: data.x, y: data.y }).x; } catch { /* noop */ }
-    }
-    const r = this.viewport();
-    const leftSide = clientX !== undefined && clientX < r.left + r.width / 2;
     const ref = data.uuid ?? (data.id ? `Actor.${data.id}` : null);
     const actor = resolveActor(ref);
     if (!actor) return;
-    if (leftSide) api.addPc(actor);
+    // 플레이어가 소유한 캐릭터는 PC 칸, 나머지는 NPC 칸.
+    if (actor.hasPlayerOwner) api.addPc(actor);
     else api.addNpc(actor);
     return false;
   }
@@ -382,10 +396,10 @@ async function openManager() {
     `<div class="form-group"><label>NPC ${i + 1}</label><select name="npc${i}">${options(data.npcs[i]?.uuid)}</select></div>`).join("");
   const content = `<div class="gls-manager">
     <div class="form-group"><label>이 장면에서 무대 켜기</label><input type="checkbox" name="enabled" ${data.enabled ? "checked" : ""}></div>
-    <h3>PC (왼쪽)</h3>${pcRows}
+    <h3>PC (홀수 왼쪽 · 짝수 오른쪽)</h3>${pcRows}
     <div class="form-group"><label>이 PC 구성을 모든 장면 기본값으로</label><input type="checkbox" name="asDefault"></div>
-    <h3>NPC (오른쪽)</h3>${npcRows}
-    <p class="hint">액터 탭에서 캔버스로 끌어다 놓아도 올라가요. 왼쪽 절반은 PC, 오른쪽 절반은 NPC. 초상화를 우클릭하면 숨기기·반전·강조·내리기.</p>
+    <h3>NPC (아래 가운데)</h3>${npcRows}
+    <p class="hint">액터 탭에서 캔버스로 끌어다 놓아도 올라가요. 플레이어 캐릭터는 PC 칸(네 귀퉁이), 나머지는 NPC 칸(아래 가운데). 초상화를 우클릭하면 숨기기·반전·강조·내리기.</p>
   </div>`;
 
   const DialogV2 = foundry.applications.api.DialogV2;

@@ -14,8 +14,21 @@
   gap: 10px;
   --gls-h: 200px;
 }
-#gls-stage .gls-pc { left: 14px; align-items: flex-start; }
-#gls-stage .gls-npc { right: 14px; align-items: flex-end; }
+#gls-stage .gls-pc-left { left: 14px; align-items: flex-start; }
+#gls-stage .gls-pc-right { right: 14px; align-items: flex-end; }
+
+/* NPC: 아래 가운데. 첫 줄(1·2)이 맨 아래, 3·4는 그 위 줄 */
+#gls-stage .gls-npc {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 10px;
+  --gls-h: 200px;
+}
+#gls-stage .gls-npc-row { display: flex; gap: 14px; justify-content: center; }
 
 #gls-stage .gls-card {
   position: relative;
@@ -27,8 +40,9 @@
   transition: filter .25s ease, transform .25s ease, opacity .25s ease;
   transform-origin: center;
 }
-#gls-stage .gls-pc .gls-card { transform-origin: left center; }
-#gls-stage .gls-npc .gls-card { transform-origin: right center; }
+#gls-stage .gls-pc-left .gls-card { transform-origin: left center; }
+#gls-stage .gls-pc-right .gls-card { transform-origin: right center; }
+#gls-stage .gls-npc .gls-card { transform-origin: center bottom; }
 
 #gls-stage .gls-frame {
   flex: 1;
@@ -67,6 +81,7 @@
 
 /* 말하는 사람 */
 #gls-stage .gls-card.speaking { transform: scale(1.06); z-index: 3; }
+#gls-stage .gls-npc .gls-card.speaking, #gls-stage .gls-npc .gls-card.focus { transform: scale(1.04); }
 #gls-stage .gls-card.speaking .gls-frame {
   border-color: rgba(255, 214, 150, .75);
   box-shadow: 0 0 16px rgba(255, 196, 120, .45), 0 4px 14px rgba(0, 0, 0, .6);
@@ -101,17 +116,32 @@
   color: #7a5a3a;
   margin-bottom: 2px;
 }
-#gls-stage .gls-pc .gls-bubble { left: calc(100% + 14px); }
-#gls-stage .gls-npc .gls-bubble { right: calc(100% + 14px); }
+#gls-stage .gls-pc-left .gls-bubble,
+#gls-stage .gls-npc [data-bubble="right"] .gls-bubble { left: calc(100% + 14px); }
+#gls-stage .gls-pc-right .gls-bubble,
+#gls-stage .gls-npc [data-bubble="left"] .gls-bubble { right: calc(100% + 14px); }
+#gls-stage .gls-npc [data-bubble="up"] .gls-bubble {
+  top: auto; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  animation: gls-pop-up .18s ease-out;
+}
 #gls-stage .gls-bubble::before {
   content: "";
   position: absolute;
   top: 14px;
   border: 8px solid transparent;
 }
-#gls-stage .gls-pc .gls-bubble::before { right: 100%; border-right-color: rgba(250, 246, 238, .97); }
-#gls-stage .gls-npc .gls-bubble::before { left: 100%; border-left-color: rgba(250, 246, 238, .97); }
+#gls-stage .gls-pc-left .gls-bubble::before,
+#gls-stage .gls-npc [data-bubble="right"] .gls-bubble::before { right: 100%; border-right-color: rgba(250, 246, 238, .97); }
+#gls-stage .gls-pc-right .gls-bubble::before,
+#gls-stage .gls-npc [data-bubble="left"] .gls-bubble::before { left: 100%; border-left-color: rgba(250, 246, 238, .97); }
+#gls-stage .gls-npc [data-bubble="up"] .gls-bubble::before {
+  top: 100%; left: 50%; margin-left: -8px; border-top-color: rgba(250, 246, 238, .97);
+}
 
+@keyframes gls-pop-up {
+  from { opacity: 0; transform: translate(-50%, 4px) scale(.97); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
 @keyframes gls-pop {
   from { opacity: 0; transform: translateY(4px) scale(.97); }
   to { opacity: 1; transform: none; }

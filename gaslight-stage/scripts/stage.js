@@ -240,7 +240,11 @@ const Stage = {
     const el = this.el;
     if (!el || el.classList.contains("gls-off")) return;
     const r = this.viewport();
-    const top = 48, bottom = 96, gap = 10;
+    const top = 48, gap = 10;
+    // 아래쪽은 핫바 위까지만 쓴다.
+    const hb = document.getElementById("hotbar")?.getBoundingClientRect();
+    const rBottom = r.top + r.height;
+    const bottom = hb && hb.height > 0 && hb.top < rBottom ? Math.max(24, rBottom - hb.top + 12) : 96;
     Object.assign(el.style, {
       left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`
     });
